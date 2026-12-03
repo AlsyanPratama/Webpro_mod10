@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Sapa AJAX dan PHP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f2f3f5;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h1 { font-size: 22px; color: #333; margin: 0 0 24px; }
+    h2 { font-size: 18px; margin: 20px 0 12px; }
+    label { display: block; text-align: left; font-size: 13px; color: #444; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 16px;
+      padding: 10px 22px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #0066d6; }
+    #response {
+      text-align: left;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #e5e5e5;
+      background: #fafafa;
+      font-size: 14px;
+    }
+    #response.success { background: #e6ffed; border-color: #8fd19e; color: #1e7a34; }
+    #response.error { background: #ffe6e6; border-color: #f08a8a; color: #c0392b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Form Sapa Menggunakan AJAX dan PHP</h1>
+
+    <label for="nama">Masukkan Nama Anda:</label>
+    <input type="text" id="nama" placeholder="Contoh: Alex">
+    <button id="kirim">Kirim</button>
+
+    <h2>Respon Server:</h2>
+    <div id="response">Menunggu input...</div>
+  </div>
+
+  <script>
+    const inputNama = document.getElementById("nama");
+    const tombol = document.getElementById("kirim");
+    const responseDiv = document.getElementById("response");
+
+    function tampilkan(teks, kelas) {
+      responseDiv.textContent = teks;
+      responseDiv.className = kelas || "";
+    }
+
+    function kirimData() {
+      const nama = inputNama.value.trim();
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "server.php", true);
+      xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            tampilkan(xhr.responseText, "success");
+          } else if (xhr.status === 400) {
+            tampilkan(xhr.responseText, "error");
+          } else {
+            tampilkan("Terjadi kesalahan pada server.", "error");
+          }
+        }
+      };
+
+      xhr.send("nama=" + encodeURIComponent(nama));
+    }
+
+    tombol.addEventListener("click", kirimData);
+    inputNama.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") kirimData();
+    });
+  </script>
+</body>
+</html>
